@@ -171,6 +171,11 @@ CLASS lcl_class_info IMPLEMENTATION.
     INSERT rs_info INTO TABLE mt_buffer.
   ENDMETHOD.
 
+  METHOD refresh.
+    "Forget the buffered class data - called at the start of every run
+    CLEAR mt_buffer.
+  ENDMETHOD.
+
 ENDCLASS.
 
 *======================================================================*
@@ -3035,6 +3040,7 @@ CLASS lcl_app IMPLEMENTATION.
 
   METHOD constructor.
     "Create the log, the configuration and the BAPI handler.
+    lcl_class_info=>refresh( ).
     mo_log    = NEW #( ).
     mo_config = NEW #( mo_log ).
     mo_bapi   = NEW #( mo_log ).
