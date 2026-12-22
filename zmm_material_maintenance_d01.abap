@@ -157,7 +157,7 @@ TYPES:
     vtweg  TYPE vtweg,
   END OF ty_row,
   tt_row TYPE STANDARD TABLE OF ty_row WITH EMPTY KEY
-         WITH NON-UNIQUE SORTED KEY k_mat COMPONENTS matkey
+         WITH NON-UNIQUE SORTED KEY k_mat COMPONENTS matkey row
          WITH NON-UNIQUE SORTED KEY k_row COMPONENTS row,
 
   "Log / ALV output
@@ -253,7 +253,7 @@ TYPES:
     line_keys           TYPE tt_linekey,
   END OF ty_bapi,
   tt_bapi TYPE STANDARD TABLE OF ty_bapi WITH EMPTY KEY
-          WITH NON-UNIQUE SORTED KEY k_mat COMPONENTS matkey,
+          WITH NON-UNIQUE SORTED KEY k_mat COMPONENTS matkey row,
 
   "Origin of a BAPI table line (for message -> template row)
   BEGIN OF ty_origin,
