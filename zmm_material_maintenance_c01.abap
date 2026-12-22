@@ -151,6 +151,7 @@ CLASS lcl_class_info DEFINITION FINAL.
     CLASS-METHODS get IMPORTING iv_class       TYPE csequence
                                 iv_klart       TYPE csequence
                       RETURNING VALUE(rs_info) TYPE ty_classinfo.
+    CLASS-METHODS refresh.
   PRIVATE SECTION.
     CLASS-DATA mt_buffer TYPE tt_classinfo.
 ENDCLASS.

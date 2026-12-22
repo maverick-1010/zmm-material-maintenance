@@ -171,6 +171,11 @@ CLASS lcl_class_info IMPLEMENTATION.
     INSERT rs_info INTO TABLE mt_buffer.
   ENDMETHOD.
 
+  METHOD refresh.
+    "Forget the buffered class data - called at the start of every run
+    CLEAR mt_buffer.
+  ENDMETHOD.
+
 ENDCLASS.
 
 *======================================================================*
@@ -2736,7 +2741,7 @@ CLASS lcl_screen IMPLEMENTATION.
     "Operation selected on the screen: create / update / extend.
     rv_opid = COND #( WHEN r_create = abap_true THEN gc_op-create
                       WHEN r_update = abap_true THEN gc_op-update
-                      ELSE                           gc_op-extend ).
+                      WHEN r_extend = abap_true THEN gc_op-extend ).
   ENDMETHOD.
 
   METHOD pbo.
@@ -2847,8 +2852,12 @@ CLASS lcl_screen IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD check_input.
-    "Check the selection screen: material type / industry sector / business profile,
-    "at least one view, template file and its extension, e-mail recipients.
+    "Check the selection screen: operation, material type / industry sector /
+    "business profile, at least one view, template file and its extension,
+    "e-mail recipients.
+    IF r_create = abap_false AND r_update = abap_false AND r_extend = abap_false.
+      MESSAGE 'Select an operation: Create, Update or Extend' TYPE 'E'.
+    ENDIF.
     IF p_mtart IS INITIAL OR p_indsec IS INITIAL OR p_busprf IS INITIAL.
       MESSAGE 'Select material type, industry sector and business profile'(e01) TYPE 'E'.
     ENDIF.
@@ -2912,6 +2921,11 @@ CLASS lcl_screen IMPLEMENTATION.
 
     DATA lv_object_id TYPE wwwdatatab-objid.
     DATA(lv_operation) = lcl_screen=>get_operation( ).
+
+    IF lv_operation IS INITIAL.
+      MESSAGE 'Select an operation first (Create, Update or Extend)' TYPE 'S' DISPLAY LIKE 'E'.
+      RETURN.
+    ENDIF.
 
     CASE lv_operation.
       WHEN 'C'.
@@ -3035,6 +3049,7 @@ CLASS lcl_app IMPLEMENTATION.
 
   METHOD constructor.
     "Create the log, the configuration and the BAPI handler.
+    lcl_class_info=>refresh( ).
     mo_log    = NEW #( ).
     mo_config = NEW #( mo_log ).
     mo_bapi   = NEW #( mo_log ).
