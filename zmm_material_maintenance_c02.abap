@@ -4837,7 +4837,11 @@ CLASS lcl_app IMPLEMENTATION.
     ENDLOOP.
 
     LOOP AT lt_mat INTO DATA(lv_matkey).
-      DATA(ls_first) = mt_row[ KEY k_mat COMPONENTS matkey = lv_matkey ].
+      "first row of the material (the key K_MAT has MATKEY and ROW - a table
+      "expression would need both, so the first line is taken with LOOP / EXIT)
+      LOOP AT mt_row INTO DATA(ls_first) USING KEY k_mat WHERE matkey = lv_matkey.
+        EXIT.
+      ENDLOOP.
 
       IF line_exists( lt_err_mat[ table_line = lv_matkey ] ).
         mo_log->add( iv_type = 'W' is_row = ls_first
