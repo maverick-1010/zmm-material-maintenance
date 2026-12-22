@@ -2741,7 +2741,7 @@ CLASS lcl_screen IMPLEMENTATION.
     "Operation selected on the screen: create / update / extend.
     rv_opid = COND #( WHEN r_create = abap_true THEN gc_op-create
                       WHEN r_update = abap_true THEN gc_op-update
-                      WHEN r_extend = abap_true THEN gc_op-extend ).
+                      ELSE                           gc_op-extend ).
   ENDMETHOD.
 
   METHOD pbo.
@@ -2852,12 +2852,8 @@ CLASS lcl_screen IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD check_input.
-    "Check the selection screen: operation, material type / industry sector /
-    "business profile, at least one view, template file and its extension,
-    "e-mail recipients.
-    IF r_create = abap_false AND r_update = abap_false AND r_extend = abap_false.
-      MESSAGE 'Select an operation: Create, Update or Extend' TYPE 'E'.
-    ENDIF.
+    "Check the selection screen: material type / industry sector / business profile,
+    "at least one view, template file and its extension, e-mail recipients.
     IF p_mtart IS INITIAL OR p_indsec IS INITIAL OR p_busprf IS INITIAL.
       MESSAGE 'Select material type, industry sector and business profile'(e01) TYPE 'E'.
     ENDIF.
@@ -2921,11 +2917,6 @@ CLASS lcl_screen IMPLEMENTATION.
 
     DATA lv_object_id TYPE wwwdatatab-objid.
     DATA(lv_operation) = lcl_screen=>get_operation( ).
-
-    IF lv_operation IS INITIAL.
-      MESSAGE 'Select an operation first (Create, Update or Extend)' TYPE 'S' DISPLAY LIKE 'E'.
-      RETURN.
-    ENDIF.
 
     CASE lv_operation.
       WHEN 'C'.
